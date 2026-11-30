@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../css/style.css"><title>browser test</title></head>
+<body><main><div id="root"></div></main><div id="toasts"></div><pre id="out">running</pre>
+<script type="module">
+import * as chess from '../js/chess-ui.js';
+const out = []; const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const $ = (s) => document.querySelector(s);
+const ok = (name, cond, extra = '') => out.push(`${cond ? 'PASS' : 'FAIL'} ${name} ${extra}`);
+const ptr = (type, el, x, y) => (type === 'pointerdown' ? el : window).dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, button: 0, pointerId: 1 }));
+const center = (sq) => { const r = document.querySelector(`#g-board .sq[data-sq="${sq}"]`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+async function waitFor(fn, ms = 8000) { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return true; await sleep(100); } return false; }
+try {
+  chess.mount($('#root')); chess.show('play');
+  document.querySelector('.bot[data-bot="randy"]').click();
+  $('#su-start').click();
+  await sleep(200);
+  ok('game started', !$('#ch-game').hidden && document.querySelectorAll('#g-board .piece').length === 32);
+  // click-to-move e2-e4
+  let [x, y] = center(12); ptr('pointerdown', $('#g-board .grid'), x, y);
+  ok('legal targets shown', document.querySelectorAll('#g-board .sq.target').length === 2);
+  [x, y] = center(28); ptr('pointerdown', $('#g-board .grid'), x, y);
+  ok('bot replied via worker', await waitFor(() => document.querySelectorAll('#g-moves .mv[data-i]').length >= 2));
+  ok('first move is e4', document.querySelector('#g-moves .mv[data-i="0"]').textContent.trim() === 'e4');
+  // drag d2-d4
+  await sleep(300);
+  [x, y] = center(11); ptr('pointerdown', $('#g-board .grid'), x, y);
+  const [x2, y2] = center(27); ptr('pointermove', null, x + 20, y - 20); ptr('pointermove', null, x2, y2); ptr('pointerup', null, x2, y2);
+  ok('drag move played', await waitFor(() => document.querySelectorAll('#g-moves .mv[data-i]').length >= 4));
+  // resign -> modal -> analyze
+  $('#g-resign').click(); await sleep(150);
+  [...document.querySelectorAll('.modal .btn')].find((b) => b.textContent === 'Resign').click();
+  await sleep(300);
+  const analyze = [...document.querySelectorAll('.modal .btn')].find((b) => b.textContent === 'Analyze game');
+  ok('result modal shown', !!analyze);
+  analyze.click();
+  ok('analysis completes', await waitFor(() => $('#r-progress').textContent === 'Analysis complete', 40000), $('#r-progress').textContent);
+  ok('summary table', !!$('#r-summary table'));
+  ok('eval graph', !!$('#r-graph svg'));
+  // puzzles
+  chess.show('puzzles'); await sleep(300);
+  ok('puzzle loaded', /mate in/.test($('#p-status').textContent), $('#p-status').textContent);
+  // archive
+  chess.show('archive'); await sleep(200);
+  ok('archive entry saved', document.querySelectorAll('.ar-item').length === 1);
+} catch (e) { out.push('ERROR ' + e.stack); }
+$('#out').textContent = 'DONE\n' + out.join('\n');
+</script></body></html>

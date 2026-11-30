@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SquareEight Arcade</title>
+  <meta name="description" content="SquareEight Arcade: chess against eight bots, mate puzzles, game analysis and daily challenges. Runs entirely in your browser, offline-capable.">
+  <meta name="theme-color" content="#0f1117">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="SquareEight Arcade home"><span class="logo">♞</span><span>SquareEight <b>Arcade</b></span></a>
+    <nav class="topnav">
+      <a href="#/" data-nav="hub">Arcade</a>
+      <a href="#/chess" data-nav="chess">Chess</a>
+    </nav>
+    <span class="spacer"></span>
+    <div class="xpchip" id="xpchip" title="Total XP"></div>
+    <button class="iconbtn" id="btn-sound" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+    <button class="iconbtn" id="btn-fs" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+    <button class="btn small" id="btn-install" hidden>Install</button>
+    <span class="net" id="net" title="Connection status"></span>
+  </header>
+
+  <main>
+    <section id="view-hub" class="view"></section>
+    <section id="view-chess" class="view" hidden></section>
+    <section id="view-soon" class="view" hidden></section>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+  <noscript><p style="padding:2rem">SquareEight Arcade needs JavaScript.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
